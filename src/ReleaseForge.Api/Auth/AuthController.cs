@@ -1,11 +1,8 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using ReleaseForge.Infrastructure.Identity;
 
 namespace ReleaseForge.Api.Auth;
@@ -14,7 +11,7 @@ namespace ReleaseForge.Api.Auth;
 [Route("api/[controller]")]
 public class AuthController(
     UserManager<ApplicationUser> userManager,
-    IOptions<JwtSettings> jwtSettings) : ControllerBase
+    TokenService tokenService) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
@@ -34,8 +31,15 @@ public class AuthController(
         if (!result.Succeeded)
             return BadRequest(new { Errors = result.Errors.Select(e => e.Description) });
 
-        var token = GenerateToken(user);
-        return Ok(new AuthResponse(token, user.Email!, user.DisplayName));
+        // New accounts get the least privilege role. An Admin assigns more.
+        var roleResult = await userManager.AddToRoleAsync(user, AppRoles.Viewer);
+        if (!roleResult.Succeeded)
+        {
+            await userManager.DeleteAsync(user);
+            return BadRequest(new { Errors = roleResult.Errors.Select(e => e.Description) });
+        }
+
+        return Ok(await tokenService.CreateAuthResponseAsync(user));
     }
 
     [HttpPost("login")]
@@ -49,8 +53,7 @@ public class AuthController(
         if (!valid)
             return Unauthorized(new { Message = "Invalid email or password" });
 
-        var token = GenerateToken(user);
-        return Ok(new AuthResponse(token, user.Email!, user.DisplayName));
+        return Ok(await tokenService.CreateAuthResponseAsync(user));
     }
 
     [Authorize]
@@ -65,29 +68,7 @@ public class AuthController(
         if (user is null)
             return Unauthorized();
 
-        return Ok(new AuthResponse("", user.Email!, user.DisplayName));
-    }
-
-    private string GenerateToken(ApplicationUser user)
-    {
-        var settings = jwtSettings.Value;
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Secret));
-        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Email, user.Email!),
-            new Claim(ClaimTypes.Name, user.DisplayName ?? user.Email!)
-        };
-
-        var token = new JwtSecurityToken(
-            issuer: settings.Issuer,
-            audience: settings.Audience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(settings.ExpirationInMinutes),
-            signingCredentials: credentials);
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        var roles = await userManager.GetRolesAsync(user);
+        return Ok(new AuthResponse("", user.Id, user.Email!, user.DisplayName, roles.ToArray()));
     }
 }

@@ -6,19 +6,19 @@ using ReleaseForge.Application.Ports;
 namespace ReleaseForge.Application.Pipelines.Commands.CreatePipeline;
 
 internal sealed class CreatePipelineCommandHandler(
-    IProjectRepository projectRepository,
+    IServiceRepository serviceRepository,
     IUnitOfWork unitOfWork) : IRequestHandler<CreatePipelineCommand, PipelineDto>
 {
     public async Task<PipelineDto> Handle(CreatePipelineCommand request, CancellationToken cancellationToken)
     {
-        var project = await projectRepository.GetByIdAsync(request.ProjectId, cancellationToken)
-            ?? throw new NotFoundException("Project", request.ProjectId);
+        var service = await serviceRepository.GetByIdAsync(request.ServiceId, cancellationToken)
+            ?? throw new NotFoundException("Service", request.ServiceId);
 
-        var pipeline = project.CreatePipeline(request.Name);
+        var pipeline = service.CreatePipeline(request.Name);
 
-        projectRepository.Update(project);
+        serviceRepository.Update(service);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new PipelineDto(pipeline.Id, pipeline.ProjectId, pipeline.Name, pipeline.CreatedAt);
+        return new PipelineDto(pipeline.Id, pipeline.ServiceId, pipeline.Name, pipeline.CreatedAt);
     }
 }

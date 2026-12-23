@@ -10,7 +10,8 @@ internal sealed class DeletePipelineCommandHandler(
 {
     public async Task Handle(DeletePipelineCommand request, CancellationToken cancellationToken)
     {
-        var pipeline = await pipelineRepository.GetByIdAsync(request.Id, cancellationToken)
+        var pipeline = await pipelineRepository.GetByIdAsync(
+            request.ServiceId, request.Id, cancellationToken)
             ?? throw new NotFoundException("Pipeline", request.Id);
 
         pipelineRepository.Delete(pipeline);

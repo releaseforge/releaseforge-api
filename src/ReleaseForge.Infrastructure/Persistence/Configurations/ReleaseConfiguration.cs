@@ -15,6 +15,9 @@ internal sealed class ReleaseConfiguration : IEntityTypeConfiguration<Release>
         builder.Property(r => r.Id)
             .ValueGeneratedNever();
 
+        // Maps the PostgreSQL xmin system column; no schema column is added.
+        builder.Property(r => r.RowVersion).IsRowVersion();
+
         builder.Property(r => r.Version)
             .HasMaxLength(50)
             .IsRequired();
@@ -31,9 +34,15 @@ internal sealed class ReleaseConfiguration : IEntityTypeConfiguration<Release>
             .HasMaxLength(20)
             .IsRequired();
 
-        builder.HasMany(r => r.Deployments)
+        builder.HasIndex(r => new { r.ProductId, r.Version })
+            .IsUnique();
+
+        builder.HasMany(r => r.Items)
             .WithOne()
-            .HasForeignKey(d => d.ReleaseId)
+            .HasForeignKey(i => i.ReleaseId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(r => r.Items)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

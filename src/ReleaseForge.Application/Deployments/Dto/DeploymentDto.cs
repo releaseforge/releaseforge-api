@@ -2,8 +2,10 @@ namespace ReleaseForge.Application.Deployments.Dto;
 
 public sealed record DeploymentDto(
     Guid Id,
-    Guid ReleaseId,
+    Guid ServiceId,
+    Guid? ReleaseId,
     Guid EnvironmentId,
+    string Version,
     string Status,
     DateTime CreatedAt,
     DateTime? StartedAt,

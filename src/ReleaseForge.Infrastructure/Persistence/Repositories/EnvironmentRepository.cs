@@ -6,16 +6,21 @@ namespace ReleaseForge.Infrastructure.Persistence.Repositories;
 
 internal sealed class EnvironmentRepository(AppDbContext context) : IEnvironmentRepository
 {
-    public async Task<DeploymentEnvironment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<DeploymentEnvironment?> GetByIdAsync(
+        Guid productId,
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
         return await context.Environments
-            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(e => e.Id == id && e.ProductId == productId, cancellationToken);
     }
 
-    public async Task<List<DeploymentEnvironment>> GetByProjectIdAsync(Guid projectId, CancellationToken cancellationToken = default)
+    public async Task<List<DeploymentEnvironment>> GetByProductIdAsync(
+        Guid productId,
+        CancellationToken cancellationToken = default)
     {
         return await context.Environments
-            .Where(e => e.ProjectId == projectId)
+            .Where(e => e.ProductId == productId)
             .OrderBy(e => e.SortOrder)
             .ToListAsync(cancellationToken);
     }

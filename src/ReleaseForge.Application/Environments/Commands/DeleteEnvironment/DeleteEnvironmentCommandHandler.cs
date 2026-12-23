@@ -10,10 +10,11 @@ internal sealed class DeleteEnvironmentCommandHandler(
 {
     public async Task Handle(DeleteEnvironmentCommand request, CancellationToken cancellationToken)
     {
-        var env = await environmentRepository.GetByIdAsync(request.Id, cancellationToken)
+        var environment = await environmentRepository.GetByIdAsync(
+            request.ProductId, request.Id, cancellationToken)
             ?? throw new NotFoundException("Environment", request.Id);
 
-        environmentRepository.Delete(env);
+        environmentRepository.Delete(environment);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

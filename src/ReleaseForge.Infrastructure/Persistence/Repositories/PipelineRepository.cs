@@ -6,16 +6,21 @@ namespace ReleaseForge.Infrastructure.Persistence.Repositories;
 
 internal sealed class PipelineRepository(AppDbContext context) : IPipelineRepository
 {
-    public async Task<Pipeline?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Pipeline?> GetByIdAsync(
+        Guid serviceId,
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
         return await context.Pipelines
-            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(p => p.Id == id && p.ServiceId == serviceId, cancellationToken);
     }
 
-    public async Task<List<Pipeline>> GetByProjectIdAsync(Guid projectId, CancellationToken cancellationToken = default)
+    public async Task<List<Pipeline>> GetByServiceIdAsync(
+        Guid serviceId,
+        CancellationToken cancellationToken = default)
     {
         return await context.Pipelines
-            .Where(p => p.ProjectId == projectId)
+            .Where(p => p.ServiceId == serviceId)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
     }

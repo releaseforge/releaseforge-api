@@ -4,58 +4,62 @@ using Microsoft.AspNetCore.Mvc;
 using ReleaseForge.Application.Pipelines.Commands.CreatePipeline;
 using ReleaseForge.Application.Pipelines.Commands.DeletePipeline;
 using ReleaseForge.Application.Pipelines.Commands.UpdatePipeline;
-using ReleaseForge.Application.Pipelines.Queries.GetProjectPipelines;
+using ReleaseForge.Application.Pipelines.Queries.GetServicePipelines;
+using ReleaseForge.Infrastructure.Identity;
 
 namespace ReleaseForge.Api.Controllers;
 
 [ApiController]
 [Authorize]
-[Route("api/projects/{projectId:guid}/pipelines")]
+[Route("api/services/{serviceId:guid}/pipelines")]
 public class PipelinesController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAll(Guid projectId)
+    public async Task<IActionResult> GetAll(Guid serviceId, CancellationToken cancellationToken)
     {
-        var pipelines = await sender.Send(new GetProjectPipelinesQuery(projectId));
+        var pipelines = await sender.Send(new GetServicePipelinesQuery(serviceId), cancellationToken);
         return Ok(pipelines);
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Create(Guid projectId, CreatePipelineCommand command)
-    {
-        if (projectId != command.ProjectId)
-            return BadRequest("ProjectId mismatch");
-
-        var pipeline = await sender.Send(command);
-        return CreatedAtAction(nameof(GetById), new { projectId, id = pipeline.Id }, pipeline);
-    }
-
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetById(Guid projectId, Guid id)
+    public async Task<IActionResult> GetById(Guid serviceId, Guid id, CancellationToken cancellationToken)
     {
-        var pipelines = await sender.Send(new GetProjectPipelinesQuery(projectId));
+        var pipelines = await sender.Send(new GetServicePipelinesQuery(serviceId), cancellationToken);
         var pipeline = pipelines.FirstOrDefault(p => p.Id == id);
 
-        if (pipeline is null)
-            return NotFound();
+        return pipeline is null ? NotFound() : Ok(pipeline);
+    }
 
-        return Ok(pipeline);
+    [HttpPost]
+    [Authorize(Roles = AppRoles.Writers)]
+    public async Task<IActionResult> Create(Guid serviceId, CreatePipelineCommand command, CancellationToken cancellationToken)
+    {
+        if (serviceId != command.ServiceId)
+            return BadRequest("ServiceId mismatch");
+
+        var pipeline = await sender.Send(command, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { serviceId, id = pipeline.Id }, pipeline);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid projectId, Guid id, UpdatePipelineCommand command)
+    [Authorize(Roles = AppRoles.Writers)]
+    public async Task<IActionResult> Update(Guid serviceId, Guid id, UpdatePipelineCommand command, CancellationToken cancellationToken)
     {
         if (id != command.Id)
             return BadRequest("Id mismatch");
 
-        var pipeline = await sender.Send(command);
+        if (serviceId != command.ServiceId)
+            return BadRequest("ServiceId mismatch");
+
+        var pipeline = await sender.Send(command, cancellationToken);
         return Ok(pipeline);
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid projectId, Guid id)
+    [Authorize(Roles = AppRoles.Writers)]
+    public async Task<IActionResult> Delete(Guid serviceId, Guid id, CancellationToken cancellationToken)
     {
-        await sender.Send(new DeletePipelineCommand(id));
+        await sender.Send(new DeletePipelineCommand(serviceId, id), cancellationToken);
         return NoContent();
     }
 }

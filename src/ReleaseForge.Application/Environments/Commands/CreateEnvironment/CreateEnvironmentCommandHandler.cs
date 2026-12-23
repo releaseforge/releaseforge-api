@@ -6,19 +6,24 @@ using ReleaseForge.Application.Ports;
 namespace ReleaseForge.Application.Environments.Commands.CreateEnvironment;
 
 internal sealed class CreateEnvironmentCommandHandler(
-    IProjectRepository projectRepository,
+    IProductRepository productRepository,
     IUnitOfWork unitOfWork) : IRequestHandler<CreateEnvironmentCommand, EnvironmentDto>
 {
     public async Task<EnvironmentDto> Handle(CreateEnvironmentCommand request, CancellationToken cancellationToken)
     {
-        var project = await projectRepository.GetByIdAsync(request.ProjectId, cancellationToken)
-            ?? throw new NotFoundException("Project", request.ProjectId);
+        var product = await productRepository.GetByIdAsync(request.ProductId, cancellationToken)
+            ?? throw new NotFoundException("Product", request.ProductId);
 
-        var env = project.CreateEnvironment(request.Name);
+        var environment = product.CreateEnvironment(request.Name);
 
-        projectRepository.Update(project);
+        productRepository.Update(product);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new EnvironmentDto(env.Id, env.ProjectId, env.Name, env.Slug, env.SortOrder);
+        return new EnvironmentDto(
+            environment.Id,
+            environment.ProductId,
+            environment.Name,
+            environment.Slug,
+            environment.SortOrder);
     }
 }

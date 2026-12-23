@@ -18,5 +18,7 @@ internal sealed class PipelineConfiguration : IEntityTypeConfiguration<Pipeline>
         builder.Property(p => p.Name)
             .HasMaxLength(100)
             .IsRequired();
+
+        builder.HasIndex(p => p.ServiceId);
     }
 }

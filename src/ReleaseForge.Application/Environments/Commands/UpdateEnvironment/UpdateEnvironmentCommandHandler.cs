@@ -11,15 +11,21 @@ internal sealed class UpdateEnvironmentCommandHandler(
 {
     public async Task<EnvironmentDto> Handle(UpdateEnvironmentCommand request, CancellationToken cancellationToken)
     {
-        var env = await environmentRepository.GetByIdAsync(request.Id, cancellationToken)
+        var environment = await environmentRepository.GetByIdAsync(
+            request.ProductId, request.Id, cancellationToken)
             ?? throw new NotFoundException("Environment", request.Id);
 
-        env.SetName(request.Name);
-        env.SetSortOrder(request.SortOrder);
+        environment.SetName(request.Name);
+        environment.SetSortOrder(request.SortOrder);
 
-        environmentRepository.Update(env);
+        environmentRepository.Update(environment);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new EnvironmentDto(env.Id, env.ProjectId, env.Name, env.Slug, env.SortOrder);
+        return new EnvironmentDto(
+            environment.Id,
+            environment.ProductId,
+            environment.Name,
+            environment.Slug,
+            environment.SortOrder);
     }
 }

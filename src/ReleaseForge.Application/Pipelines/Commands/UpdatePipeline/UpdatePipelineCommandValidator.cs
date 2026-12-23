@@ -6,6 +6,8 @@ internal sealed class UpdatePipelineCommandValidator : AbstractValidator<UpdateP
 {
     public UpdatePipelineCommandValidator()
     {
+        RuleFor(x => x.ServiceId).NotEmpty();
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
     }
 }

@@ -4,4 +4,4 @@ public sealed record RegisterRequest(string Email, string Password, string? Disp
 
 public sealed record LoginRequest(string Email, string Password);
 
-public sealed record AuthResponse(string Token, string Email, string? DisplayName);
+public sealed record AuthResponse(string Token, string UserId, string Email, string? DisplayName, IReadOnlyList<string> Roles);

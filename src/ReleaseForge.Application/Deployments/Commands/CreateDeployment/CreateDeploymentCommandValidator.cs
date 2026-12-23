@@ -6,6 +6,8 @@ internal sealed class CreateDeploymentCommandValidator : AbstractValidator<Creat
 {
     public CreateDeploymentCommandValidator()
     {
+        RuleFor(x => x.ServiceId).NotEmpty();
         RuleFor(x => x.EnvironmentId).NotEmpty();
+        RuleFor(x => x.Version).MaximumLength(50);
     }
 }

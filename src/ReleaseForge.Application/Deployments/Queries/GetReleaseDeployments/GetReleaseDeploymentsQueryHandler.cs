@@ -11,10 +11,6 @@ internal sealed class GetReleaseDeploymentsQueryHandler(
     {
         var deployments = await deploymentRepository.GetByReleaseIdAsync(request.ReleaseId, cancellationToken);
 
-        return deployments
-            .Select(d => new DeploymentDto(
-                d.Id, d.ReleaseId, d.EnvironmentId, d.Status.ToString(),
-                d.CreatedAt, d.StartedAt, d.CompletedAt))
-            .ToList();
+        return deployments.Select(DeploymentDtoFactory.From).ToList();
     }
 }

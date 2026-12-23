@@ -22,5 +22,8 @@ internal sealed class DeploymentEnvironmentConfiguration : IEntityTypeConfigurat
         builder.Property(e => e.Slug)
             .HasMaxLength(100)
             .IsRequired();
+
+        builder.HasIndex(e => new { e.ProductId, e.Slug })
+            .IsUnique();
     }
 }

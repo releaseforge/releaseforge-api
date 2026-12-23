@@ -9,12 +9,8 @@ internal sealed class GetReleaseByIdQueryHandler(
 {
     public async Task<ReleaseDto?> Handle(GetReleaseByIdQuery request, CancellationToken cancellationToken)
     {
-        var release = await releaseRepository.GetByIdAsync(request.Id, cancellationToken);
+        var release = await releaseRepository.GetByIdAsync(request.ProductId, request.Id, cancellationToken);
 
-        if (release is null) return null;
-
-        return new ReleaseDto(
-            release.Id, release.ProjectId, release.Version, release.Title,
-            release.Description, release.Status.ToString(), release.CreatedAt, release.ReleasedAt);
+        return release is null ? null : ReleaseDtoFactory.From(release);
     }
 }

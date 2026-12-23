@@ -6,17 +6,18 @@ namespace ReleaseForge.Infrastructure.Persistence.Repositories;
 
 internal sealed class ReleaseRepository(AppDbContext context) : IReleaseRepository
 {
-    public async Task<Release?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Release?> GetByIdAsync(Guid productId, Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Releases
-            .Include(r => r.Deployments)
-            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+            .Include(r => r.Items)
+            .FirstOrDefaultAsync(r => r.Id == id && r.ProductId == productId, cancellationToken);
     }
 
-    public async Task<List<Release>> GetByProjectIdAsync(Guid projectId, CancellationToken cancellationToken = default)
+    public async Task<List<Release>> GetByProductIdAsync(Guid productId, CancellationToken cancellationToken = default)
     {
         return await context.Releases
-            .Where(r => r.ProjectId == projectId)
+            .Include(r => r.Items)
+            .Where(r => r.ProductId == productId)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync(cancellationToken);
     }

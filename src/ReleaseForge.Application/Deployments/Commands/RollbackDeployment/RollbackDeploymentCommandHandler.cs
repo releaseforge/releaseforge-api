@@ -19,9 +19,6 @@ internal sealed class RollbackDeploymentCommandHandler(
         deploymentRepository.Update(deployment);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new DeploymentDto(
-            deployment.Id, deployment.ReleaseId, deployment.EnvironmentId,
-            deployment.Status.ToString(), deployment.CreatedAt,
-            deployment.StartedAt, deployment.CompletedAt);
+        return DeploymentDtoFactory.From(deployment);
     }
 }

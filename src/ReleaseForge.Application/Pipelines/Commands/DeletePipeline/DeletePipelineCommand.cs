@@ -2,4 +2,4 @@ using MediatR;
 
 namespace ReleaseForge.Application.Pipelines.Commands.DeletePipeline;
 
-public sealed record DeletePipelineCommand(Guid Id) : IRequest;
+public sealed record DeletePipelineCommand(Guid ServiceId, Guid Id) : IRequest;

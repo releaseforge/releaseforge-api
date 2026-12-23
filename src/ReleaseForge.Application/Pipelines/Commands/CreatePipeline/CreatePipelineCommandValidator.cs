@@ -6,6 +6,7 @@ internal sealed class CreatePipelineCommandValidator : AbstractValidator<CreateP
 {
     public CreatePipelineCommandValidator()
     {
+        RuleFor(x => x.ServiceId).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
     }
 }

@@ -11,7 +11,8 @@ internal sealed class UpdatePipelineCommandHandler(
 {
     public async Task<PipelineDto> Handle(UpdatePipelineCommand request, CancellationToken cancellationToken)
     {
-        var pipeline = await pipelineRepository.GetByIdAsync(request.Id, cancellationToken)
+        var pipeline = await pipelineRepository.GetByIdAsync(
+            request.ServiceId, request.Id, cancellationToken)
             ?? throw new NotFoundException("Pipeline", request.Id);
 
         pipeline.SetName(request.Name);
@@ -19,6 +20,6 @@ internal sealed class UpdatePipelineCommandHandler(
         pipelineRepository.Update(pipeline);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new PipelineDto(pipeline.Id, pipeline.ProjectId, pipeline.Name, pipeline.CreatedAt);
+        return new PipelineDto(pipeline.Id, pipeline.ServiceId, pipeline.Name, pipeline.CreatedAt);
     }
 }

@@ -6,6 +6,7 @@ internal sealed class CreateEnvironmentCommandValidator : AbstractValidator<Crea
 {
     public CreateEnvironmentCommandValidator()
     {
+        RuleFor(x => x.ProductId).NotEmpty();
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
     }
 }
